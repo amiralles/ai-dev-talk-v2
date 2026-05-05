@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>An Opinionated AI Dev Workflow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/theme/black.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/highlight/monokai.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --r-background-color: #0d0319;
+      --r-main-color: #f3e8ff;
+      --r-heading-color: #f472b6;
+      --r-link-color: #f472b6;
+      --r-selection-color: #ec4899;
+      --ateam-cyan: #ec4899;
+      --ateam-purple: #a855f7;
+      --accent-pink: #ec4899;
+      --accent-magenta: #d946ef;
+      --accent-purple: #a855f7;
+      --accent-deep-purple: #7c3aed;
+      --success-green: #3fb950;
+      --warning-yellow: #d29922;
+      --danger-red: #f87171;
+      --surface-1: #1a0a2e;
+      --surface-2: #261238;
+    }
+
+    body { background: var(--r-background-color); }
+
+    .reveal {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 32px;
+      letter-spacing: -0.005em;
+    }
+
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      text-transform: none;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .reveal h1 { font-size: 1.8em; }
+    .reveal h2 { font-size: 1.3em; color: var(--r-heading-color); text-shadow: 0 0 30px rgba(244, 114, 182, 0.25); }
+    .reveal h3 { font-size: 1em; color: var(--accent-purple); }
+
+    .reveal pre {
+      width: 100%;
+      font-size: 0.5em;
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+    }
+
+    .reveal pre code {
+      padding: 20px;
+      border-radius: 10px;
+      background: #15081f;
+      border: 1px solid rgba(168, 85, 247, 0.15);
+      font-family: 'JetBrains Mono', 'SF Mono', Monaco, monospace;
+    }
+
+    .reveal .highlight-cyan   { color: var(--accent-pink); }
+    .reveal .highlight-purple { color: var(--accent-purple); }
+    .reveal .highlight-green  { color: var(--success-green); }
+    .reveal .highlight-blue   { color: var(--accent-magenta); }
+    .reveal .highlight-red    { color: var(--danger-red); }
+
+    .reveal ul {
+      list-style: none;
+      margin-left: 0;
+    }
+
+    .reveal ul li {
+      margin: 0.5em 0;
+      padding-left: 1.5em;
+      position: relative;
+    }
+
+    .reveal ul li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent-pink);
+    }
+
+    .reveal .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      text-align: left;
+    }
+
+    .reveal .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      text-align: center;
+    }
+
+    .reveal .command-badge {
+      background: linear-gradient(135deg, #2a0d3a 0%, #3d1856 100%);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-family: 'JetBrains Mono', 'SF Mono', Monaco, monospace;
+      font-size: 0.85em;
+      color: var(--accent-pink);
+      display: inline-block;
+      margin: 5px;
+      box-shadow: 0 2px 12px rgba(236, 72, 153, 0.15);
+    }
+
+    .reveal .title-slide h1 {
+      font-size: 2.2em;
+      font-weight: 700;
+      background: linear-gradient(135deg, #c026d3 0%, #ec4899 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 40px rgba(236, 72, 153, 0.3));
+    }
+
+    .reveal .title-slide h2 {
+      color: var(--r-main-color);
+      opacity: 0.7;
+      font-size: 1.2em;
+      font-weight: 400;
+      text-shadow: none;
+    }
+
+    .reveal .branch-diagram {
+      background: linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%);
+      padding: 20px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', 'SF Mono', Monaco, monospace;
+      font-size: 0.7em;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+    }
+
+    .reveal .branch-diagram .branch {
+      padding: 8px 16px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 0 5px;
+      font-weight: 500;
+    }
+
+    .reveal .branch-diagram .main { background: var(--success-green); color: #0d0319; }
+    .reveal .branch-diagram .part {
+      background: linear-gradient(135deg, var(--accent-magenta), var(--accent-pink));
+      color: #0d0319;
+    }
+    .reveal .branch-diagram .arrow { color: rgba(243, 232, 255, 0.4); }
+
+    .reveal .stat-card {
+      background: linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+    }
+
+    .reveal .stat-card .number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2em;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-magenta), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .reveal .stat-card .label {
+      font-size: 0.8em;
+      color: rgba(243, 232, 255, 0.6);
+      margin-top: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .reveal .file-tree {
+      background: linear-gradient(135deg, var(--surface-1) 0%, #1f0a30 100%);
+      padding: 15px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', 'SF Mono', Monaco, monospace;
+      font-size: 0.55em;
+      text-align: left;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+    }
+
+    .reveal .file-tree .folder { color: var(--accent-magenta); }
+    .reveal .file-tree .file   { color: rgba(243, 232, 255, 0.55); }
+    .reveal .file-tree .accent { color: var(--accent-pink); }
+
+    .reveal blockquote {
+      background: linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%);
+      border-left: 4px solid var(--accent-pink);
+      padding: 20px 30px;
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+      margin: 30px 0;
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.1);
+    }
+
+    .reveal .phase-box {
+      background: linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 10px;
+      border-left: 4px solid var(--accent-pink);
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1. Title -->
+      <section class="title-slide" data-background-gradient="radial-gradient(ellipse at top, #2a0d3a 0%, #0d0319 60%)">
+        <h1>An Opinionated AI Dev Workflow</h1>
+        <p style="margin-top: 60px; color: rgba(243, 232, 255, 0.55); font-size: 0.9em; letter-spacing: 0.02em;">
+          From Specs to Reviewable PRs
+        </p>
+      </section>
+
+      <!-- 2. Anatomy of the Plugin -->
+      <section>
+        <h2>Anatomy of the Plugin</h2>
+        <div class="grid-2" style="margin-top: 20px;">
+          <div>
+            <div class="file-tree">
+<pre>~/.claude/
+├── <span class="folder">commands/ateam/</span>
+│   ├── <span class="file">spec.md</span>
+│   ├── <span class="file">plan.md</span>
+│   ├── <span class="file">code.md</span>
+│   └── <span class="file">review.md</span>
+├── <span class="folder">skills/</span>
+│   └── <span class="folder">dev-workflow/</span>
+├── <span class="folder">personas/</span>
+│   └── <span class="file">startup-engineer.md</span>
+├── <span class="folder">projects/&lt;project&gt;/memory/</span>
+└── <span class="file">settings.json</span></pre>
+            </div>
+          </div>
+          <div>
+            <h3 class="highlight-cyan">Four commands</h3>
+            <div style="margin-top: 8px;">
+              <span class="command-badge">/ateam:spec</span>
+              <span class="command-badge">/ateam:plan</span><br>
+              <span class="command-badge">/ateam:code</span>
+              <span class="command-badge">/ateam:review</span>
+            </div>
+            <p style="margin-top: 25px; font-size: 0.8em;">
+              Each command is a <span class="highlight-cyan">markdown file</span> with frontmatter
+              (allowed-tools, description) and an instruction body.
+            </p>
+            <p style="margin-top: 15px; font-size: 0.8em;">
+              Same shape, every feature:<br>
+              <span class="highlight-purple">spec → plan → code → review</span>.
+            </p>
+            <p style="margin-top: 15px; font-size: 0.75em; color: rgba(243, 232, 255, 0.55);">
+              Persona, memory, and skills are loaded automatically — the commands wire it all together.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. What & Why -->
+      <section>
+        <h2>What & Why</h2>
+        <div class="grid-2" style="margin-top: 30px;">
+          <div>
+            <h3 style="color: var(--accent-pink);">Without structure</h3>
+            <ul>
+              <li>Miss edge cases and tests</li>
+              <li>Skip context that lives in people's heads</li>
+              <li>Ignore team conventions</li>
+              <li>Drift across sessions — no shared memory</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="color: var(--accent-purple);">With structured workflow</h3>
+            <ul>
+              <li>Have a clear understanding of the problem before start coding</li>
+              <li>Get a solid QA plan based on specs</li>
+              <li>Stacked branches to get reviewable PRs</li>
+              <li>Specs history across past feature work and bug fixing sessions</li>
+            </ul>
+          </div>
+        </div>
+        <blockquote style="margin-top: 30px; font-size: 0.85em;">
+          "Give Claude a framework, not just a task."
+        </blockquote>
+      </section>
+
+      <!-- 4. Specs & Memory -->
+      <section>
+        <h2>Specs & Memory</h2>
+        <p style="font-size: 0.85em; color: rgba(243, 232, 255, 0.55);">Two storage locations, two lifetimes — both pay for themselves quickly.</p>
+        <div class="grid-2" style="margin-top: 15px;">
+          <div>
+            <h3 class="highlight-purple" style="text-align: center;">Project Memory</h3>
+            <div class="file-tree">
+<pre>~/.claude/projects/&lt;project&gt;/<span class="folder">memory/</span>
+├── <span class="file">project_overview.md</span>
+├── <span class="file">repo_layout.md</span>
+├── <span class="file">conventions.md</span>
+├── <span class="file">test_infrastructure.md</span>
+└── <span class="file">pr_commit_conventions.md</span></pre>
+            </div>
+            <p style="margin-top: 12px; font-size: 0.7em;">
+              <span class="highlight-green">✓</span> Shared brain — survives every session<br>
+              <span class="highlight-green">✓</span> Loaded on every command, automatically<br>
+              <span class="highlight-green">✓</span> The 11th conversation knows what the 1st learned<br>
+              <span class="highlight-green">✓</span> One source of truth for "how we do things"
+            </p>
+          </div>
+          <div>
+            <h3 class="highlight-cyan" style="text-align: center;">AI Working Directory</h3>
+            <div class="file-tree">
+<pre>~/ai/&lt;project&gt;/
+├── <span class="folder">feat-x-part-1/</span>
+│   ├── <span class="file">spec.md</span>
+│   ├── <span class="file">plan.md</span>
+│   └── <span class="file">pr-body.md</span>
+└── <span class="folder">feat-x-part-2/</span>
+    └── ...</pre>
+            </div>
+            <p style="margin-top: 12px; font-size: 0.7em;">
+              <span class="highlight-green">✓</span> Per-feature artifacts, kept outside the repo<br>
+              <span class="highlight-green">✓</span> Survive branch switches, don't pollute diffs<br>
+              <span class="highlight-green">✓</span> PR body lives here — reviewable before posting<br>
+              <span class="highlight-green">✓</span> Continue a feature days later, no lost context
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. The Workflow -->
+      <section>
+        <h2>The Workflow</h2>
+        <div class="grid-4" style="margin-top: 20px;">
+          <div class="stat-card">
+            <div class="number">1</div>
+            <div class="label">SPEC</div>
+            <p style="font-size: 0.6em; margin-top: 8px;">Requirements, acceptance, reference patterns</p>
+          </div>
+          <div class="stat-card">
+            <div class="number">2</div>
+            <div class="label">PLAN</div>
+            <p style="font-size: 0.6em; margin-top: 8px;">Stacked branches, layer by layer</p>
+          </div>
+          <div class="stat-card">
+            <div class="number">3</div>
+            <div class="label">CODE</div>
+            <p style="font-size: 0.6em; margin-top: 8px;">Implement scoped to current branch</p>
+          </div>
+          <div class="stat-card">
+            <div class="number">4</div>
+            <div class="label">REVIEW</div>
+            <p style="font-size: 0.6em; margin-top: 8px;">Self-check; same checklist for teammates' PRs</p>
+          </div>
+        </div>
+        <div class="branch-diagram" style="margin-top: 30px;">
+          <span class="branch main">main</span>
+          <span class="arrow">←</span>
+          <span class="branch part">feat/x-part-1</span>
+          <span class="arrow">←</span>
+          <span class="branch part">feat/x-part-2</span>
+          <span class="arrow">←</span>
+          <span class="branch part">feat/x-part-3</span>
+        </div>
+        <p style="margin-top: 15px; font-size: 0.8em; color: rgba(243, 232, 255, 0.55);">
+          Stacked branches → small PRs, earlier feedback, parallel review.
+          You stay in the loop on every push.
+        </p>
+      </section>
+
+      <!-- 6. Review Output (kept) -->
+      <section>
+        <h2>Review Output</h2>
+        <pre><code class="markdown">## Review — feat/filters-part-2-api
+
+**Files reviewed:** 6
+**Issues found:** 2 (1 blocking)
+
+### 🔴 Must Fix
+- src/api/filters.ts:74 — public endpoint returns
+  raw error message; log server-side, return opaque
+  string to caller.
+
+### 🟡 Should Fix
+- src/api/filters.ts:120 — derived state in useEffect;
+  prefer render-time derivation.
+
+### 💬 Questions
+- Should saved filters be per-user or per-workspace?
+
+### ✅ Verdict
+REQUEST CHANGES</code></pre>
+      </section>
+
+      <!-- 7. Q&A -->
+      <section data-background-gradient="radial-gradient(ellipse at center, #2a0d3a 0%, #0d0319 70%)">
+        <h1 style="font-size: 2.5em;">Q&amp;A</h1>
+        <p style="margin-top: 40px; color: rgba(243, 232, 255, 0.6);">Questions? Let's discuss.</p>
+        <div style="margin-top: 60px;">
+          <span class="command-badge">/ateam:spec</span>
+          <span class="command-badge">/ateam:plan</span>
+          <span class="command-badge">/ateam:code</span>
+          <span class="command-badge">/ateam:review</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/highlight/highlight.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: true,
+      transition: 'slide',
+      backgroundTransition: 'fade',
+      plugins: [RevealHighlight]
+    });
+  </script>
+</body>
+</html>

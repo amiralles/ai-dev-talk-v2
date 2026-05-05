@@ -1,0 +1,14 @@
+{
+  "name": "ateam-dev-talk",
+  "version": "1.0.0",
+  "description": "ATeam Claude custom commands - Reveal.js presentation",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve -l 4200"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "reveal.js": "^5.2.1"
+  }
+}
